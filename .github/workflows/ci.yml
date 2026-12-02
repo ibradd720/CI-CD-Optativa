@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -17,17 +18,45 @@ jobs:
     steps:
       - name: Descargar el codigo
         uses: actions/checkout@v4
-      - name: Preparar Nod
+
+      - name: Preparar Node
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
+
       - name: Instalar dependencias
         run: npm ci
-      # TODO: tres steps distintos: lint, format:check y test:unit
-      - name: chequar linting
+
+      - name: Chequear linting
         run: npm run lint
-      - name: chequear formato
+
+      - name: Chequear formato
         run: npm run format:check
-      - name: test unitarios
+
+      - name: Test unitarios
         run: npm run test:unit
+
+  integration:
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Ejecutar pruebas y cobertura
+        run: npm run coverage
+
+      - name: Guardar informe de cobertura
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage/
