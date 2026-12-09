@@ -78,6 +78,9 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Crear carpeta dist
+        run: mkdir -p dist
+
       - name: Generar SBOM
         run: npm run sbom
 
